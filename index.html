@@ -1,0 +1,2013 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="萌趣飞行棋" />
+  <meta name="author" content="iShare" />
+  <meta name="theme-color" content="#56b4f9" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <title>萌趣飞行棋 · Created by iShare</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Rounded Mplus 1c", system-ui, sans-serif;
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      background: linear-gradient(180deg, #56b4f9 0%, #8fd3fe 48%, #bce6ff 78%, #dff3ff 100%);
+      color: #1e3a5f;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: calc(10px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) calc(12px + env(safe-area-inset-left, 0px));
+      position: relative;
+    }
+
+    /* Fluffy Drifting Sky Clouds Background */
+    .sky-clouds {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .cloud {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.78);
+      border-radius: 999px;
+      filter: blur(0.5px);
+      box-shadow: 0 8px 24px rgba(255, 255, 255, 0.55), inset 0 -6px 12px rgba(186, 230, 253, 0.45);
+      animation: floatCloud linear infinite;
+    }
+
+    .cloud::before,
+    .cloud::after {
+      content: "";
+      position: absolute;
+      background: inherit;
+      border-radius: 50%;
+    }
+
+    .cloud.c1 { width: 150px; height: 48px; top: 7%; left: -170px; animation-duration: 46s; }
+    .cloud.c1::before { width: 72px; height: 72px; top: -36px; left: 22px; }
+    .cloud.c1::after { width: 56px; height: 56px; top: -24px; left: 74px; }
+
+    .cloud.c2 { width: 190px; height: 58px; top: 22%; left: -220px; animation-duration: 62s; animation-delay: -24s; opacity: 0.65; transform: scale(0.9); }
+    .cloud.c2::before { width: 88px; height: 88px; top: -44px; left: 30px; }
+    .cloud.c2::after { width: 68px; height: 68px; top: -30px; left: 96px; }
+
+    .cloud.c3 { width: 140px; height: 44px; bottom: 12%; left: -160px; animation-duration: 52s; animation-delay: -13s; opacity: 0.75; }
+    .cloud.c3::before { width: 64px; height: 64px; top: -32px; left: 20px; }
+    .cloud.c3::after { width: 52px; height: 52px; top: -22px; left: 68px; }
+
+    .cloud.c4 { width: 170px; height: 52px; bottom: 28%; left: -200px; animation-duration: 68s; animation-delay: -38s; opacity: 0.55; }
+    .cloud.c4::before { width: 78px; height: 78px; top: -38px; left: 26px; }
+    .cloud.c4::after { width: 62px; height: 62px; top: -26px; left: 84px; }
+
+    @keyframes floatCloud {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(calc(100vw + 420px)); }
+    }
+
+    /* Top Cute HUD Bar (inspired by reference image) */
+    .hud-bar {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 680px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cute-orb-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 3px solid #ffffff;
+      background: linear-gradient(180deg, #67c6ff 0%, #2b8ce6 100%);
+      box-shadow: 0 5px 0 #1b64b0, 0 8px 16px rgba(14, 65, 122, 0.25), inset 0 3px 5px rgba(255, 255, 255, 0.7);
+      color: #ffffff;
+      font-size: 21px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s;
+      position: relative;
+    }
+
+    .cute-orb-btn:hover {
+      transform: translateY(-2px) scale(1.05);
+    }
+
+    .cute-orb-btn:active {
+      transform: translateY(3px) scale(0.96);
+      box-shadow: 0 2px 0 #1b64b0, 0 4px 8px rgba(14, 65, 122, 0.2);
+    }
+
+    .cute-orb-btn.warm {
+      background: linear-gradient(180deg, #ffd659 0%, #f59e0b 100%);
+      box-shadow: 0 5px 0 #b45309, 0 8px 16px rgba(120, 53, 15, 0.22), inset 0 3px 5px rgba(255, 255, 255, 0.75);
+    }
+
+    .cute-orb-btn.warm:active {
+      box-shadow: 0 2px 0 #b45309;
+    }
+
+    /* Center Magic Hat + Turn Pill */
+    .center-hud {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      position: relative;
+    }
+
+    .turn-cloud-pill {
+      background: rgba(255, 255, 255, 0.92);
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 6px 18px rgba(29, 78, 137, 0.16), inset 0 -3px 6px rgba(186, 230, 253, 0.45);
+      border-radius: 999px;
+      padding: 6px 15px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 14px;
+      color: #1e3a5f;
+      backdrop-filter: blur(6px);
+    }
+
+    .turn-color-dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    }
+
+    .magic-hat-btn {
+      position: relative;
+      width: 50px;
+      height: 50px;
+      border-radius: 16px;
+      border: 3px solid #ffffff;
+      background: linear-gradient(180deg, #a78bfa 0%, #7c3aed 100%);
+      box-shadow: 0 5px 0 #5b21b6, 0 8px 16px rgba(76, 29, 149, 0.28), inset 0 3px 5px rgba(255, 255, 255, 0.65);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 23px;
+      transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .magic-hat-btn:hover:not(:disabled) {
+      transform: translateY(-2px) scale(1.06);
+    }
+
+    .magic-hat-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      filter: grayscale(0.35);
+    }
+
+    .magic-count {
+      position: absolute;
+      bottom: -7px;
+      right: -6px;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: #ff4757;
+      border: 2px solid #ffffff;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Magic Dice Picker Popover */
+    .magic-popover {
+      position: absolute;
+      top: 58px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.97);
+      border: 3px solid #c4b5fd;
+      border-radius: 20px;
+      padding: 10px 12px;
+      box-shadow: 0 14px 30px rgba(30, 58, 95, 0.25);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      z-index: 35;
+      white-space: nowrap;
+    }
+
+    .magic-popover.open {
+      display: flex;
+      animation: popIn 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateX(-50%) scale(0.85); }
+      to { opacity: 1; transform: translateX(-50%) scale(1); }
+    }
+
+    .magic-picker-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .magic-num-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 2px solid #ddd6fe;
+      background: #f5f3ff;
+      color: #5b21b6;
+      font-weight: 900;
+      font-size: 16px;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+
+    .magic-num-btn:hover {
+      background: #7c3aed;
+      color: #ffffff;
+      border-color: #7c3aed;
+      transform: scale(1.1);
+    }
+
+    /* Board Container */
+    .board-stage {
+      position: relative;
+      z-index: 5;
+      width: min(94vw, 72dvh, 640px);
+      aspect-ratio: 1 / 1;
+      display: grid;
+      place-items: center;
+      filter: drop-shadow(0 16px 28px rgba(19, 78, 138, 0.22));
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    /* Bottom Cute Status Toast + iShare Footer */
+    .bottom-area {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      max-width: 95vw;
+    }
+
+    .bottom-toast {
+      background: rgba(255, 255, 255, 0.90);
+      border: 2.5px solid #ffffff;
+      border-radius: 999px;
+      padding: 6px 18px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #1e3a5f;
+      box-shadow: 0 6px 18px rgba(29, 78, 137, 0.14);
+      text-align: center;
+      backdrop-filter: blur(6px);
+    }
+
+    .brand-footer {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #1e4068;
+    }
+
+    .ishare-badge {
+      background: rgba(255, 255, 255, 0.72);
+      border: 1.5px solid #ffffff;
+      border-radius: 999px;
+      padding: 2px 11px;
+      box-shadow: 0 2px 8px rgba(29, 78, 137, 0.08);
+    }
+
+    .install-pill-btn {
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      color: #ffffff;
+      border: 1.5px solid #ffffff;
+      border-radius: 999px;
+      padding: 2px 11px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.28);
+    }
+
+    /* Cute Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 41, 74, 0.42);
+      backdrop-filter: blur(4px);
+      display: none;
+      place-items: center;
+      z-index: 50;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: grid;
+    }
+
+    .cute-modal {
+      background: linear-gradient(180deg, #ffffff 0%, #f0f9ff 100%);
+      border: 4px solid #ffffff;
+      border-radius: 28px;
+      max-width: 440px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: 0 20px 45px rgba(15, 41, 74, 0.3);
+      color: #1e3a5f;
+    }
+
+    .cute-modal h2 {
+      font-size: 20px;
+      font-weight: 900;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .role-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .role-item {
+      background: #ffffff;
+      border: 2px solid #e0f2fe;
+      border-radius: 14px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .role-item select, .opt-row select {
+      border: 1.5px solid #bae6fd;
+      border-radius: 9px;
+      padding: 3px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #1e3a5f;
+      background: #f8fafc;
+      cursor: pointer;
+    }
+
+    .opt-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 2px;
+      font-size: 13px;
+      font-weight: 700;
+      border-top: 1px dashed #cbd5e1;
+    }
+
+    .cute-action-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 9px 22px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #ffffff;
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      box-shadow: 0 4px 0 #0369a1;
+      cursor: pointer;
+      transition: transform 0.12s;
+    }
+
+    .cute-action-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #0369a1;
+    }
+
+    .rules-ul {
+      padding-left: 18px;
+      font-size: 13px;
+      line-height: 1.65;
+      margin-bottom: 16px;
+      color: #334155;
+    }
+
+    .rules-ul li { margin-bottom: 5px; }
+
+    @media (max-width: 500px) {
+      .cute-orb-btn { width: 40px; height: 40px; font-size: 18px; }
+      .magic-hat-btn { width: 42px; height: 42px; font-size: 19px; }
+      .turn-cloud-pill { font-size: 12px; padding: 5px 11px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Drifting Clouds -->
+  <div class="sky-clouds">
+    <div class="cloud c1"></div>
+    <div class="cloud c2"></div>
+    <div class="cloud c3"></div>
+    <div class="cloud c4"></div>
+  </div>
+
+  <!-- Top HUD Bar -->
+  <header class="hud-bar">
+    <div class="hud-group">
+      <button class="cute-orb-btn warm" id="restartBtn" title="重新开始">🔄</button>
+      <button class="cute-orb-btn" id="settingsBtn" title="阵营与规则设置">⚙️</button>
+    </div>
+
+    <div class="center-hud">
+      <div class="turn-cloud-pill" id="turnPill">
+        <span class="turn-color-dot" id="turnDot"></span>
+        <span id="turnLabel">红方回合</span>
+      </div>
+
+      <button class="magic-hat-btn" id="magicHatBtn" title="魔法遥控骰子（自选点数）">
+        🎩
+        <span class="magic-count" id="magicCount">3</span>
+      </button>
+
+      <div class="magic-popover" id="magicPopover">
+        <span style="font-size:12px; font-weight:800; color:#6d28d9;">✨ 选择想要的魔法点数 ✨</span>
+        <div class="magic-picker-row">
+          <button class="magic-num-btn" data-val="1">1</button>
+          <button class="magic-num-btn" data-val="2">2</button>
+          <button class="magic-num-btn" data-val="3">3</button>
+          <button class="magic-num-btn" data-val="4">4</button>
+          <button class="magic-num-btn" data-val="5">5</button>
+          <button class="magic-num-btn" data-val="6">6</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="hud-group">
+      <button class="cute-orb-btn" id="rulesBtn" title="玩法说明">📖</button>
+      <button class="cute-orb-btn" id="soundBtn" title="音效开关">🔊</button>
+    </div>
+  </header>
+
+  <!-- Main Board -->
+  <main class="board-stage">
+    <canvas id="boardCanvas" width="900" height="900"></canvas>
+  </main>
+
+  <!-- Bottom Cute Toast + iShare Signature -->
+  <div class="bottom-area">
+    <div class="bottom-toast" id="toastBar">
+      🎲 点击红方基地中央的骰子（或按空格键）开始掷骰吧！
+    </div>
+    <div class="brand-footer">
+      <span class="ishare-badge">✨ 开发者：iShare</span>
+      <button class="install-pill-btn" id="installAppBtn">📲 添加到手机桌面</button>
+    </div>
+  </div>
+
+  <!-- Install to iOS/Android Home Screen Guide Modal -->
+  <div class="modal-backdrop" id="installModal">
+    <div class="cute-modal">
+      <h2>📲 安装到手机桌面全屏畅玩</h2>
+      <ul class="rules-ul">
+        <li><strong>🍎 iPhone / iPad (Safari 浏览器)：</strong><br/>点击屏幕底部中间的 <strong>【分享 ⬆️】</strong> 按钮 → 向下滑动选择 <strong>【添加到主屏幕 ➕】</strong> → 点击右上角“添加”，即可在手机桌面生成《萌趣飞行棋》独立图标，全屏无地址栏且断网也能玩！</li>
+        <li><strong>🤖 安卓 / 电脑浏览器：</strong><br/>点击浏览器菜单中的 <strong>【安装应用 / 添加到主屏幕】</strong> 即可一键安装。</li>
+      </ul>
+      <div style="display:flex; align-items:center; justify-content:space-between;">
+        <span style="font-size:12px; color:#64748b; font-weight:800;">出品署名：iShare</span>
+        <button class="cute-action-btn" id="closeInstallBtn">学会啦！</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="cute-modal">
+      <h2>⚙️ 萌趣对局设置</h2>
+      <div style="font-size:12px; color:#64748b; margin-bottom:8px; font-weight:700;">
+        💡 提示：直接点击棋盘四角基地上的小标签也能快速切换 真人 / 电脑 哦！
+      </div>
+      <div class="role-grid" id="roleGrid"></div>
+
+      <div class="opt-row">
+        <span>🛫 起飞点数</span>
+        <select id="takeoffRule">
+          <option value="56" selected>掷出 5 或 6 起飞（欢乐推荐）</option>
+          <option value="6">仅掷出 6 起飞（传统经典）</option>
+        </select>
+      </div>
+      <div class="opt-row">
+        <span>⚡ 飞行速度</span>
+        <select id="speedSelect">
+          <option value="1">标准萌趣</option>
+          <option value="1.75">轻快加速</option>
+        </select>
+      </div>
+      <div class="opt-row">
+        <span>🤖 唯一走法时自动行棋</span>
+        <input type="checkbox" id="autoSingleMove" checked style="width:18px; height:18px; cursor:pointer;" />
+      </div>
+
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:16px;">
+        <span style="font-size:12px; color:#64748b; font-weight:800;">✨ 萌趣飞行棋 v1.0 · 开发者：iShare</span>
+        <button class="cute-action-btn" id="closeSettingsBtn">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rules Modal -->
+  <div class="modal-backdrop" id="rulesModal">
+    <div class="cute-modal">
+      <h2>✈️ 飞行棋萌趣指南</h2>
+      <ul class="rules-ul">
+        <li><strong>专属基地骰子：</strong>每方基地正中央都有一颗专属 3D 骰子！轮到你时，点击<strong>自己基地里的骰子</strong>（或按空格键）即可投掷。</li>
+        <li><strong>🎩 魔法礼帽：</strong>顶部礼帽每局可使用 <strong>3 次遥控骰子</strong>，关键时刻自选 1~6 点！</li>
+        <li><strong>🛫 起飞与连掷：</strong>掷出 <strong>5 或 6</strong> 可让飞机出库停上圆点起飞坪；掷出 <strong>6 点</strong>可额外再掷一次（连掷三次 6 点本回合飞机返航）。</li>
+        <li><strong>⚡ 跳子与跨海飞棋：</strong>落到同色格自动 <strong>+4 跳子</strong>；落到虚线起点沿小飞机航线 <strong>+12 飞越</strong>（支持“先跳再飞”与“先飞再跳”，还会击落航线交叉格上的敌机！）。</li>
+        <li><strong>🏆 终点冲刺：</strong>刚好走到中央三角星标即算抵达，点数超出则会萌趣反弹。率先送达全部 4 架飞机获胜！</li>
+      </ul>
+      <div style="text-align:right;">
+        <button class="cute-action-btn" id="closeRulesBtn">出发啰！</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Winner Modal -->
+  <div class="modal-backdrop" id="winModal">
+    <div class="cute-modal" style="text-align:center;">
+      <div style="font-size:52px; margin-bottom:6px;">🏆🎉</div>
+      <h2 id="winTitle" style="justify-content:center;">红方夺得冠军！</h2>
+      <p id="winDesc" style="font-size:14px; color:#475569; margin-bottom:18px; font-weight:700;">
+        恭喜全部 4 架小飞机顺利冲线！
+      </p>
+      <div style="display:flex; gap:10px; justify-content:center;">
+        <button class="cute-action-btn" style="background:linear-gradient(180deg,#94a3b8,#64748b); box-shadow:0 4px 0 #475569;" id="continueBtn">继续观战</button>
+        <button class="cute-action-btn" id="playAgainBtn">再来一局</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      /* ==================== EXACT REFERENCE GEOMETRY (15x15 UNITS) ==================== */
+      // Clockwise rotation helper around board center (7.5, 7.5): (x, y) -> (15 - y, x)
+      function rotPt([x, y], times) {
+        let rx = x, ry = y;
+        for (let i = 0; i < (times % 4); i++) {
+          const nx = 15 - ry;
+          const ny = rx;
+          rx = nx;
+          ry = ny;
+        }
+        return [rx, ry];
+      }
+
+      // Player IDs match track color cycle (idx % 4):
+      // 0: Blue (Top-Right base, Top Home Stretch)
+      // 1: Green (Bottom-Right base, Right Home Stretch)
+      // 2: Red (Bottom-Left base, Bottom Home Stretch)
+      // 3: Yellow (Top-Left base, Left Home Stretch)
+      // Turn order starting from Red clockwise: 2 (Red) -> 3 (Yellow) -> 0 (Blue) -> 1 (Green)
+      const TURN_ORDER = [2, 3, 0, 1];
+
+      const PLAYERS_META = [
+        {
+          id: 0, name: '蓝方', emoji: '🐳',
+          fill: '#2b88f0', light: '#63b3ff', dark: '#1756a9', rim: '#bae6fd',
+          flyFromIdx: 20, flyToIdx: 32, flyDir: Math.PI
+        },
+        {
+          id: 1, name: '绿方', emoji: '🍀',
+          fill: '#20a94c', light: '#57d17c', dark: '#11692d', rim: '#bbf7d0',
+          flyFromIdx: 33, flyToIdx: 45, flyDir: -Math.PI / 2
+        },
+        {
+          id: 2, name: '红方', emoji: '🍓',
+          fill: '#ef3b42', light: '#ff757b', dark: '#a8181e', rim: '#fecdd3',
+          flyFromIdx: 46, flyToIdx: 6, flyDir: 0
+        },
+        {
+          id: 3, name: '黄方', emoji: '🐥',
+          fill: '#f7c815', light: '#ffe169', dark: '#b58404', rim: '#fef08a',
+          flyFromIdx: 7, flyToIdx: 19, flyDir: Math.PI / 2
+        }
+      ];
+
+      // Build Quadrant 0 (indices 0..12) polygons & circle centers, then rotate for all 52 tiles!
+      const Q0_TEMPLATES = [
+        { pts: [[7, 0], [8, 0], [8, 1.5], [7, 1.5]], center: [7.5, 0.75] },               // 0: Blue Home Entrance
+        { pts: [[8, 0], [9, 0], [9, 1.5], [8, 1.5]], center: [8.5, 0.75] },               // 1: Green
+        { pts: [[9, 0], [10, 0], [10, 1.5], [9, 1.5]], center: [9.5, 0.75] },             // 2: Red
+        { pts: [[10, 0], [11.5, 1.5], [10, 1.5]], center: [10.44, 1.06] },                // 3: Yellow outer tri
+        { pts: [[10, 1.5], [11.5, 1.5], [11.5, 2.5], [10, 2.5]], center: [10.75, 2.0] },  // 4: Blue
+        { pts: [[10, 2.5], [11.5, 2.5], [11.5, 3.5], [10, 3.5]], center: [10.75, 3.0] },  // 5: Green
+        { pts: [[10, 3.5], [11.5, 3.5], [10, 5.0]], center: [10.44, 3.94], arrowIn: 0 },  // 6: Red inner tri (Red fly end ->)
+        { pts: [[11.5, 3.5], [11.5, 5.0], [10, 5.0]], center: [11.06, 4.56] },            // 7: Yellow inner tri (Yellow fly start)
+        { pts: [[11.5, 3.5], [12.5, 3.5], [12.5, 5.0], [11.5, 5.0]], center: [12.0, 4.25] }, // 8: Blue
+        { pts: [[12.5, 3.5], [13.5, 3.5], [13.5, 5.0], [12.5, 5.0]], center: [13.0, 4.25] }, // 9: Green
+        { pts: [[13.5, 3.5], [15, 5.0], [13.5, 5.0]], center: [13.94, 4.56] },            // 10: Red outer tri
+        { pts: [[13.5, 5.0], [15, 5.0], [15, 6.0], [13.5, 6.0]], center: [14.25, 5.5] },  // 11: Yellow
+        { pts: [[13.5, 6.0], [15, 6.0], [15, 7.0], [13.5, 7.0]], center: [14.25, 6.5] }   // 12: Blue
+      ];
+
+      const TRACK_TILES = [];
+      for (let q = 0; q < 4; q++) {
+        Q0_TEMPLATES.forEach((tpl, i) => {
+          const idx = q * 13 + i;
+          TRACK_TILES.push({
+            idx,
+            colorId: idx % 4,
+            pts: tpl.pts.map((pt) => rotPt(pt, q)),
+            center: rotPt(tpl.center, q),
+            hasFlyEndArrow: tpl.arrowIn !== undefined,
+            flyEndArrowAngle: tpl.arrowIn !== undefined ? tpl.arrowIn + q * (Math.PI / 2) : 0
+          });
+        });
+      }
+
+      // Build per-player geometry (Base 3.5x3.5, 4 corner plane circles, Center Dice, Launch Circle, 5 Home Tiles + Goal Triangle)
+      PLAYERS_META.forEach((meta, p) => {
+        const baseCorners = [[11.5, 0], [15, 0], [15, 3.5], [11.5, 3.5]].map((pt) => rotPt(pt, p));
+        const xs = baseCorners.map((pt) => pt[0]);
+        const ys = baseCorners.map((pt) => pt[1]);
+        const minX = Math.min(...xs), maxX = Math.max(...xs);
+        const minY = Math.min(...ys), maxY = Math.max(...ys);
+        const cx = (minX + maxX) / 2;
+        const cy = (minY + maxY) / 2;
+
+        meta.baseBox = { x: minX, y: minY, w: maxX - minX, h: maxY - minY, cx, cy };
+        // 4 Hangar circles around the center 3D dice!
+        const d = 1.02;
+        meta.hangarSlots = [
+          [cx - d, cy - d],
+          [cx + d, cy - d],
+          [cx - d, cy + d],
+          [cx + d, cy + d]
+        ];
+        // Role badge at outer edge of base
+        meta.badgePos = [cx, minY < 5 ? minY + 0.24 : maxY - 0.24];
+
+        // Launch pad circle tucked outside the outer corner triangle
+        meta.launchCenter = rotPt([11.02, 0.48], p);
+        meta.launchDir = (Math.PI * 0.75) + p * (Math.PI / 2);
+
+        // 5 Home Stretch cells (steps 51..55): y from 1.50 to 6.38 (each 0.976 tall, cell 3 center = 3.940!)
+        meta.homeDir = Math.PI / 2 + p * (Math.PI / 2);
+        meta.homeCells = [];
+        for (let k = 0; k < 5; k++) {
+          const y0 = 1.5 + k * 0.976;
+          const y1 = y0 + 0.976;
+          const pts = [[7, y0], [8, y0], [8, y1], [7, y1]].map((pt) => rotPt(pt, p));
+          const center = rotPt([7.5, (y0 + y1) / 2], p);
+          meta.homeCells.push({ pts, center });
+        }
+
+        // Goal Triangle (step 56) inside [6.38 .. 8.62]
+        meta.goalTri = [[6.38, 6.38], [8.62, 6.38], [7.5, 7.5]].map((pt) => rotPt(pt, p));
+        meta.goalCenter = rotPt([7.5, 6.80], p);
+
+        // 2 decorative airplane icons along player's dashed flight path!
+        // Unrotated Red (p=2) flies at y=3.94 across sky windows x=6.0 and x=9.0; rotate relative to p=2
+        const rotFromRed = (p - 2 + 4) % 4;
+        meta.flyPlanes = [
+          rotPt([6.0, 3.94], rotFromRed),
+          rotPt([9.0, 3.94], rotFromRed)
+        ];
+      });
+
+      // Step constants:
+      // -1: In Hangar
+      //  0: On Launch Circle
+      // 1..50: Outer track -> trackIdx = (13 * p + 2 + step) % 52
+      // 51..55: Home Stretch (0..4)
+      // 56: Reached Center Goal!
+      const GOAL_STEP = 56;
+      const trackIdxOf = (p, step) => (13 * p + 2 + step) % 52;
+
+      function getStepXY(p, planeIdx, step) {
+        const meta = PLAYERS_META[p];
+        if (step === -1) return meta.hangarSlots[planeIdx];
+        if (step === 0) return meta.launchCenter;
+        if (step >= 1 && step <= 50) return TRACK_TILES[trackIdxOf(p, step)].center;
+        if (step >= 51 && step <= 55) return meta.homeCells[step - 51].center;
+        return meta.goalCenter;
+      }
+
+      function getStepAngle(p, step) {
+        const meta = PLAYERS_META[p];
+        if (step === -1) return -Math.PI / 4;
+        if (step === 0) {
+          const c0 = meta.launchCenter;
+          const c1 = TRACK_TILES[trackIdxOf(p, 1)].center;
+          return Math.atan2(c1[1] - c0[1], c1[0] - c0[0]);
+        }
+        if (step >= 50) return meta.homeDir;
+        const curr = getStepXY(p, 0, step);
+        const next = getStepXY(p, 0, step + 1);
+        return Math.atan2(next[1] - curr[1], next[0] - curr[0]);
+      }
+
+      /* ==================== AUDIO SYNTHESIZER ==================== */
+      let soundEnabled = true;
+      let audioCtx = null;
+
+      function ensureAudio() {
+        if (!soundEnabled) return null;
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        return audioCtx;
+      }
+
+      function playTone(freq, dur = 0.09, type = 'sine', gainVal = 0.12, slideTo = null) {
+        const actx = ensureAudio();
+        if (!actx) return;
+        const now = actx.currentTime;
+        const osc = actx.createOscillator();
+        const g = actx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+        g.gain.setValueAtTime(gainVal, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(g);
+        g.connect(actx.destination);
+        osc.start(now);
+        osc.stop(now + dur);
+      }
+
+      const SFX = {
+        dice: () => playTone(380 + Math.random() * 220, 0.05, 'triangle', 0.09),
+        hop: () => playTone(580, 0.07, 'sine', 0.11, 760),
+        takeoff: () => {
+          playTone(523, 0.1, 'triangle', 0.13, 784);
+          setTimeout(() => playTone(784, 0.12, 'triangle', 0.13, 1046), 70);
+        },
+        jump: () => playTone(540, 0.16, 'sine', 0.14, 1080),
+        fly: () => playTone(400, 0.36, 'sawtooth', 0.08, 1260),
+        capture: () => playTone(260, 0.25, 'square', 0.14, 75),
+        magic: () => [659, 880, 1175].forEach((f, i) => setTimeout(() => playTone(f, 0.12, 'sine', 0.12), i * 55)),
+        goal: () => [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 0.16, 'triangle', 0.14), i * 75))
+      };
+
+      /* ==================== GAME STATE ==================== */
+      const state = {
+        roles: { 0: 'ai', 1: 'ai', 2: 'human', 3: 'ai' },
+        planes: [],
+        playerDice: [
+          { val: 6, rolling: false, spin: 0, bounce: 0 },
+          { val: 6, rolling: false, spin: 0, bounce: 0 },
+          { val: 6, rolling: false, spin: 0, bounce: 0 },
+          { val: 6, rolling: false, spin: 0, bounce: 0 }
+        ],
+        turnOrderIdx: 0, // starts at Red (id = 2)
+        phase: 'WAIT_ROLL', // WAIT_ROLL | ROLLING | WAIT_SELECT | ANIMATING | GAME_OVER
+        diceValue: 6,
+        consecutiveSixes: 0,
+        movedPlanesThisTurn: new Set(),
+        movableIndices: [],
+        magicLeft: 3,
+        rankings: [],
+        winModalShown: false,
+        particles: [],
+        tick: 0
+      };
+
+      const canvas = document.getElementById('boardCanvas');
+      const ctx = canvas.getContext('2d');
+      const turnDot = document.getElementById('turnDot');
+      const turnLabel = document.getElementById('turnLabel');
+      const toastBar = document.getElementById('toastBar');
+      const magicHatBtn = document.getElementById('magicHatBtn');
+      const magicCountEl = document.getElementById('magicCount');
+      const magicPopover = document.getElementById('magicPopover');
+      const takeoffRuleEl = document.getElementById('takeoffRule');
+      const speedSelectEl = document.getElementById('speedSelect');
+      const autoSingleMoveEl = document.getElementById('autoSingleMove');
+
+      const currentPlayerId = () => TURN_ORDER[state.turnOrderIdx];
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms / Number(speedSelectEl.value || 1)));
+      const canTakeoffWith = (d) => takeoffRuleEl.value === '56' ? (d === 5 || d === 6) : d === 6;
+
+      function syncPlane(pl) {
+        const [x, y] = getStepXY(pl.p, pl.idx, pl.step);
+        pl.x = x;
+        pl.y = y;
+        pl.angle = getStepAngle(pl.p, pl.step);
+      }
+
+      function setToast(msg) {
+        toastBar.textContent = msg;
+      }
+
+      function updateHUD() {
+        const pid = currentPlayerId();
+        const meta = PLAYERS_META[pid];
+        const isHuman = state.roles[pid] === 'human';
+
+        turnDot.style.background = meta.fill;
+        turnLabel.textContent = `${meta.emoji} ${meta.name}${isHuman ? '回合' : '(电脑)'}`;
+        magicCountEl.textContent = state.magicLeft;
+        magicHatBtn.disabled = !(state.phase === 'WAIT_ROLL' && isHuman && state.magicLeft > 0);
+        if (magicHatBtn.disabled) magicPopover.classList.remove('open');
+      }
+
+      function buildRoleSettingsUI() {
+        const grid = document.getElementById('roleGrid');
+        grid.innerHTML = '';
+        TURN_ORDER.forEach((pid) => {
+          const meta = PLAYERS_META[pid];
+          const div = document.createElement('div');
+          div.className = 'role-item';
+          div.innerHTML = `
+            <span style="color:${meta.dark}">${meta.emoji} ${meta.name}</span>
+            <select data-pid="${pid}">
+              <option value="human" ${state.roles[pid] === 'human' ? 'selected' : ''}>🧑 真人</option>
+              <option value="ai" ${state.roles[pid] === 'ai' ? 'selected' : ''}>🤖 电脑</option>
+              <option value="off" ${state.roles[pid] === 'off' ? 'selected' : ''}>🚫 休息</option>
+            </select>
+          `;
+          grid.appendChild(div);
+        });
+
+        grid.querySelectorAll('select').forEach((sel) => {
+          sel.addEventListener('change', (e) => {
+            const pid = Number(e.target.dataset.pid);
+            const nextRole = e.target.value;
+            if (!applyRoleChange(pid, nextRole)) {
+              e.target.value = state.roles[pid];
+            }
+          });
+        });
+      }
+
+      function applyRoleChange(pid, nextRole) {
+        const activeCount = Object.entries(state.roles)
+          .filter(([k, v]) => (Number(k) === pid ? nextRole : v) !== 'off').length;
+        if (activeCount < 2) {
+          setToast('⚠️ 至少需要保留两个颜色参战哦！');
+          return false;
+        }
+        state.roles[pid] = nextRole;
+        if (nextRole === 'off') {
+          state.planes[pid].forEach((pl) => { pl.step = -1; syncPlane(pl); });
+        }
+        buildRoleSettingsUI();
+        updateHUD();
+        if (currentPlayerId() === pid) {
+          if (nextRole === 'off') advanceTurn(false);
+          else triggerAIMoveIfNeeded();
+        }
+        return true;
+      }
+
+      function initGame() {
+        state.planes = PLAYERS_META.map((meta) =>
+          [0, 1, 2, 3].map((i) => {
+            const pl = { p: meta.id, idx: i, step: -1, x: 0, y: 0, angle: -Math.PI / 4, scale: 1 };
+            syncPlane(pl);
+            return pl;
+          })
+        );
+        state.playerDice.forEach((d) => { d.val = 6; d.rolling = false; d.spin = 0; d.bounce = 0; });
+        state.turnOrderIdx = 0;
+        while (state.roles[TURN_ORDER[state.turnOrderIdx]] === 'off') {
+          state.turnOrderIdx = (state.turnOrderIdx + 1) % 4;
+        }
+        state.phase = 'WAIT_ROLL';
+        state.diceValue = 6;
+        state.consecutiveSixes = 0;
+        state.movedPlanesThisTurn.clear();
+        state.movableIndices = [];
+        state.magicLeft = 3;
+        state.rankings = [];
+        state.winModalShown = false;
+        state.particles = [];
+        updateHUD();
+        const firstMeta = PLAYERS_META[currentPlayerId()];
+        setToast(`🎲 新局开始！请点击${firstMeta.name}基地中央的骰子掷骰吧！`);
+        triggerAIMoveIfNeeded();
+      }
+
+      /* ==================== DICE & GAMEPLAY LOGIC ==================== */
+      function getMovablePlanes(p, dice) {
+        return state.planes[p]
+          .filter((pl) => pl.step !== GOAL_STEP && (pl.step !== -1 || canTakeoffWith(dice)))
+          .map((pl) => pl.idx);
+      }
+
+      async function rollDice(forcedValue = null) {
+        if (state.phase !== 'WAIT_ROLL') return;
+        const pid = currentPlayerId();
+        const meta = PLAYERS_META[pid];
+        const pDice = state.playerDice[pid];
+
+        magicPopover.classList.remove('open');
+        state.phase = 'ROLLING';
+        updateHUD();
+
+        pDice.rolling = true;
+        for (let i = 0; i < 8; i++) {
+          pDice.val = 1 + Math.floor(Math.random() * 6);
+          pDice.spin = (i + 1) * 0.85;
+          pDice.bounce = Math.sin((i / 8) * Math.PI);
+          SFX.dice();
+          await sleep(52);
+        }
+        pDice.rolling = false;
+        pDice.spin = 0;
+        pDice.bounce = 0;
+
+        const val = forcedValue !== null ? forcedValue : (1 + Math.floor(Math.random() * 6));
+        pDice.val = val;
+        state.diceValue = val;
+        spawnSparkles(meta.baseBox.cx, meta.baseBox.cy, meta.light, 10);
+
+        if (val === 6) {
+          state.consecutiveSixes++;
+          if (state.consecutiveSixes >= 3) {
+            SFX.capture();
+            setToast(`⚡ ${meta.name}连掷三次 6 点！本回合动过的飞机乖乖返航啦~`);
+            state.movedPlanesThisTurn.forEach((idx) => {
+              const pl = state.planes[pid][idx];
+              if (pl.step !== GOAL_STEP) {
+                pl.step = -1;
+                syncPlane(pl);
+              }
+            });
+            await sleep(600);
+            advanceTurn(false);
+            return;
+          }
+        }
+
+        const movable = getMovablePlanes(pid, val);
+        state.movableIndices = movable;
+
+        if (movable.length === 0) {
+          setToast(`🎲 ${meta.name}掷出 ${val} 点，暂时没有可出动的飞机~`);
+          await sleep(500);
+          advanceTurn(false);
+          return;
+        }
+
+        if (state.roles[pid] === 'ai') {
+          await sleep(300);
+          const pick = chooseAIMove(pid, val, movable);
+          await executePlaneMove(pid, pick, val);
+          return;
+        }
+
+        const uniqueSteps = new Set(movable.map((idx) => state.planes[pid][idx].step));
+        if (autoSingleMoveEl.checked && (movable.length === 1 || (uniqueSteps.size === 1 && state.planes[pid][movable[0]].step === -1))) {
+          state.phase = 'ANIMATING';
+          await sleep(180);
+          await executePlaneMove(pid, movable[0], val);
+        } else {
+          state.phase = 'WAIT_SELECT';
+          setToast(`✨ ${meta.name}掷出 ${val} 点！请点击发光的小飞机出发~`);
+        }
+      }
+
+      /* ==================== SMART AI ==================== */
+      function countEnemiesAt(p, step) {
+        if (step < 1 || step > 50) return 0;
+        const tidx = trackIdxOf(p, step);
+        let c = 0;
+        for (let o = 0; o < 4; o++) {
+          if (o === p || state.roles[o] === 'off') continue;
+          state.planes[o].forEach((opl) => {
+            if (opl.step >= 1 && opl.step <= 50 && trackIdxOf(o, opl.step) === tidx) c++;
+          });
+        }
+        return c;
+      }
+
+      function countFlyCrossEnemies(p) {
+        const opp = (p + 2) % 4;
+        if (state.roles[opp] === 'off') return 0;
+        return state.planes[opp].filter((pl) => pl.step === 53).length;
+      }
+
+      function chooseAIMove(p, dice, movable) {
+        let best = movable[0];
+        let bestScore = -1e9;
+
+        movable.forEach((idx) => {
+          const pl = state.planes[p][idx];
+          let score = Math.random() * 4;
+          if (pl.step === -1) {
+            const outCount = state.planes[p].filter((x) => x.step >= 0 && x.step < GOAL_STEP).length;
+            score += outCount === 0 ? 120 : 78;
+          } else {
+            let s = pl.step + dice;
+            if (s === GOAL_STEP) {
+              score += 220;
+            } else if (s > GOAL_STEP) {
+              score -= 42;
+            } else {
+              score += countEnemiesAt(p, s) * 135;
+              if (s < 50 && s % 4 === 2) {
+                if (s === 18) {
+                  score += 110 + countFlyCrossEnemies(p) * 120 + countEnemiesAt(p, 30) * 120 + countEnemiesAt(p, 34) * 120;
+                } else if (s === 14) {
+                  score += 100 + countEnemiesAt(p, 18) * 120 + countFlyCrossEnemies(p) * 120 + countEnemiesAt(p, 30) * 120;
+                } else {
+                  score += 44 + countEnemiesAt(p, s + 4) * 120;
+                }
+              }
+              if (pl.step === 0) score += 32;
+              score += (s - pl.step) * 2.2 + pl.step * 0.5;
+            }
+          }
+          if (score > bestScore) {
+            bestScore = score;
+            best = idx;
+          }
+        });
+        return best;
+      }
+
+      /* ==================== MOVE & ANIMATIONS ==================== */
+      function spawnSparkles(x, y, color, count = 16) {
+        for (let i = 0; i < count; i++) {
+          const ang = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+          const spd = 0.04 + Math.random() * 0.09;
+          state.particles.push({
+            x, y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            life: 1,
+            color,
+            size: 0.1 + Math.random() * 0.08
+          });
+        }
+      }
+
+      async function tweenPlane(pl, toX, toY, durationMs, peakScale = 1.32) {
+        const fromX = pl.x, fromY = pl.y;
+        pl.angle = Math.atan2(toY - fromY, toX - fromX);
+        const dur = Math.max(45, durationMs / Number(speedSelectEl.value || 1));
+        const t0 = performance.now();
+        return new Promise((resolve) => {
+          function frame(now) {
+            const t = Math.min(1, (now - t0) / dur);
+            const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+            pl.x = fromX + (toX - fromX) * ease;
+            pl.y = fromY + (toY - fromY) * ease;
+            pl.scale = 1 + Math.sin(t * Math.PI) * (peakScale - 1);
+            if (t < 1) requestAnimationFrame(frame);
+            else {
+              pl.scale = 1;
+              resolve();
+            }
+          }
+          requestAnimationFrame(frame);
+        });
+      }
+
+      async function checkCaptureAt(p, step) {
+        if (step < 1 || step > 50) return;
+        const tidx = trackIdxOf(p, step);
+        const victims = [];
+        for (let o = 0; o < 4; o++) {
+          if (o === p || state.roles[o] === 'off') continue;
+          state.planes[o].forEach((opl) => {
+            if (opl.step >= 1 && opl.step <= 50 && trackIdxOf(o, opl.step) === tidx) victims.push(opl);
+          });
+        }
+        if (victims.length > 0) {
+          SFX.capture();
+          const [cx, cy] = TRACK_TILES[tidx].center;
+          spawnSparkles(cx, cy, PLAYERS_META[p].fill, 22);
+          setToast(`💥 哎呀！${PLAYERS_META[p].name}把敌机撞回基地啦！`);
+          await Promise.all(victims.map(async (opl) => {
+            opl.step = -1;
+            const [hx, hy] = getStepXY(opl.p, opl.idx, -1);
+            await tweenPlane(opl, hx, hy, 270, 1.4);
+            syncPlane(opl);
+          }));
+        }
+      }
+
+      async function checkFlyCrossCapture(p) {
+        const opp = (p + 2) % 4;
+        if (state.roles[opp] === 'off') return;
+        const victims = state.planes[opp].filter((opl) => opl.step === 53);
+        if (victims.length > 0) {
+          SFX.capture();
+          const [cx, cy] = PLAYERS_META[opp].homeCells[2].center;
+          spawnSparkles(cx, cy, '#ff9f43', 22);
+          setToast(`✈️ ${PLAYERS_META[p].name}跨海飞行顺势撞落了航线交叉格上的敌机！`);
+          await Promise.all(victims.map(async (opl) => {
+            opl.step = -1;
+            const [hx, hy] = getStepXY(opl.p, opl.idx, -1);
+            await tweenPlane(opl, hx, hy, 270, 1.4);
+            syncPlane(opl);
+          }));
+        }
+      }
+
+      async function executePlaneMove(p, planeIdx, dice) {
+        state.phase = 'ANIMATING';
+        state.movableIndices = [];
+        state.movedPlanesThisTurn.add(planeIdx);
+        updateHUD();
+
+        const pl = state.planes[p][planeIdx];
+        const meta = PLAYERS_META[p];
+
+        if (pl.step === -1) {
+          pl.step = 0;
+          const [tx, ty] = getStepXY(p, planeIdx, 0);
+          SFX.takeoff();
+          await tweenPlane(pl, tx, ty, 260, 1.45);
+          syncPlane(pl);
+          spawnSparkles(tx, ty, meta.light, 12);
+          setToast(`🛫 ${meta.emoji} ${meta.name}小飞机成功出库准备起飞！`);
+        } else {
+          let curr = pl.step;
+          let dir = 1;
+          for (let i = 0; i < dice; i++) {
+            if (curr === GOAL_STEP) dir = -1;
+            curr += dir;
+            pl.step = curr;
+            const [tx, ty] = getStepXY(p, planeIdx, curr);
+            SFX.hop();
+            await tweenPlane(pl, tx, ty, 155, 1.26);
+          }
+          syncPlane(pl);
+
+          if (pl.step === GOAL_STEP) {
+            SFX.goal();
+            spawnSparkles(pl.x, pl.y, meta.fill, 28);
+            setToast(`🎉 太棒啦！${meta.name}一架飞机顺利抵达中央星标！`);
+          } else if (pl.step >= 1 && pl.step <= 50) {
+            await checkCaptureAt(p, pl.step);
+
+            // Same-color check: step % 4 === 2 (never jump on Home Entrance step 50!)
+            if (pl.step < 50 && pl.step % 4 === 2) {
+              if (pl.step === 18) {
+                // Fly (+12) then Jump (+4)
+                await sleep(100);
+                pl.step = 30;
+                const [fx, fy] = getStepXY(p, planeIdx, 30);
+                SFX.fly();
+                setToast(`🚀 ${meta.name}触发跨海航线飞行！嗖——！`);
+                await checkFlyCrossCapture(p);
+                await tweenPlane(pl, fx, fy, 390, 1.65);
+                syncPlane(pl);
+                await checkCaptureAt(p, 30);
+
+                await sleep(95);
+                pl.step = 34;
+                const [jx, jy] = getStepXY(p, planeIdx, 34);
+                SFX.jump();
+                setToast(`⚡ 飞后连跳！${meta.name}再向前蹦 4 格！`);
+                await tweenPlane(pl, jx, jy, 240, 1.42);
+                syncPlane(pl);
+                await checkCaptureAt(p, 34);
+              } else {
+                // Jump (+4)
+                await sleep(100);
+                pl.step += 4;
+                const [jx, jy] = getStepXY(p, planeIdx, pl.step);
+                SFX.jump();
+                setToast(`⚡ 同色连跳！${meta.name}向前欢快跳跃 4 格！`);
+                await tweenPlane(pl, jx, jy, 240, 1.42);
+                syncPlane(pl);
+                await checkCaptureAt(p, pl.step);
+
+                if (pl.step === 18) {
+                  await sleep(100);
+                  pl.step = 30;
+                  const [fx, fy] = getStepXY(p, planeIdx, 30);
+                  SFX.fly();
+                  setToast(`🚀 跳上航线啦！${meta.name}直接跨海飞越对面！`);
+                  await checkFlyCrossCapture(p);
+                  await tweenPlane(pl, fx, fy, 390, 1.65);
+                  syncPlane(pl);
+                  await checkCaptureAt(p, 30);
+                }
+              }
+            }
+          }
+        }
+
+        const finishedCount = state.planes[p].filter((x) => x.step === GOAL_STEP).length;
+        if (finishedCount === 4 && !state.rankings.includes(p)) {
+          state.rankings.push(p);
+          SFX.goal();
+          if (!state.winModalShown) {
+            state.winModalShown = true;
+            document.getElementById('winTitle').textContent = `🏆 ${meta.name}夺得冠军！`;
+            document.getElementById('winDesc').textContent = `${meta.emoji} ${meta.name}率先把 4 架可爱小飞机全部送达终点！`;
+            document.getElementById('winModal').classList.add('open');
+          }
+          const activeIds = Object.keys(state.roles).map(Number).filter((id) => state.roles[id] !== 'off');
+          if (state.rankings.length >= activeIds.length - 1) {
+            activeIds.forEach((id) => { if (!state.rankings.includes(id)) state.rankings.push(id); });
+            state.phase = 'GAME_OVER';
+            updateHUD();
+            return;
+          }
+        }
+
+        const extraTurn = dice === 6 && finishedCount < 4;
+        if (extraTurn) {
+          setToast(`🌟 ${meta.name}掷出幸运 6 点，奖励再掷一次骰子！`);
+        }
+        await sleep(240);
+        advanceTurn(extraTurn);
+      }
+
+      function advanceTurn(keepCurrent) {
+        if (state.phase === 'GAME_OVER') return;
+        if (!keepCurrent) {
+          state.consecutiveSixes = 0;
+          state.movedPlanesThisTurn.clear();
+          let guard = 0;
+          do {
+            state.turnOrderIdx = (state.turnOrderIdx + 1) % 4;
+            guard++;
+          } while (
+            (state.roles[currentPlayerId()] === 'off' ||
+              state.planes[currentPlayerId()].every((pl) => pl.step === GOAL_STEP)) &&
+            guard < 8
+          );
+        }
+
+        state.phase = 'WAIT_ROLL';
+        updateHUD();
+        const pid = currentPlayerId();
+        const meta = PLAYERS_META[pid];
+        if (!keepCurrent && state.roles[pid] === 'human') {
+          setToast(`🎲 轮到${meta.name}啦！点击${meta.name}基地中央的骰子投掷~`);
+        }
+        triggerAIMoveIfNeeded();
+      }
+
+      function triggerAIMoveIfNeeded() {
+        const pid = currentPlayerId();
+        if (state.phase === 'WAIT_ROLL' && state.roles[pid] === 'ai' && !document.getElementById('winModal').classList.contains('open')) {
+          setTimeout(() => {
+            if (state.phase === 'WAIT_ROLL' && currentPlayerId() === pid && state.roles[pid] === 'ai') {
+              rollDice();
+            }
+          }, 430 / Number(speedSelectEl.value || 1));
+        }
+      }
+
+      /* ==================== CUTE CANVAS RENDERING ==================== */
+      function resizeCanvas() {
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width > 0) {
+          canvas.width = Math.round(rect.width * dpr);
+          canvas.height = Math.round(rect.height * dpr);
+        }
+      }
+      window.addEventListener('resize', resizeCanvas);
+
+      function drawRoundRect(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      function drawPoly(pts, sx, sy) {
+        ctx.beginPath();
+        pts.forEach(([x, y], idx) => {
+          if (idx === 0) ctx.moveTo(sx(x), sy(y));
+          else ctx.lineTo(sx(x), sy(y));
+        });
+        ctx.closePath();
+      }
+
+      function drawPlaneSilhouette(cx, cy, size, angle, color) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(angle);
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(size * 0.95, 0);
+        ctx.quadraticCurveTo(size * 0.55, size * 0.24, size * 0.22, size * 0.24);
+        ctx.lineTo(-size * 0.16, size * 0.92);
+        ctx.lineTo(-size * 0.42, size * 0.88);
+        ctx.lineTo(-size * 0.18, size * 0.22);
+        ctx.lineTo(-size * 0.62, size * 0.18);
+        ctx.lineTo(-size * 0.86, size * 0.52);
+        ctx.lineTo(-size * 1.0, size * 0.48);
+        ctx.lineTo(-size * 0.82, 0);
+        ctx.lineTo(-size * 1.0, -size * 0.48);
+        ctx.lineTo(-size * 0.86, -size * 0.52);
+        ctx.lineTo(-size * 0.62, -size * 0.18);
+        ctx.lineTo(-size * 0.18, -size * 0.22);
+        ctx.lineTo(-size * 0.42, -size * 0.88);
+        ctx.lineTo(-size * 0.16, -size * 0.92);
+        ctx.lineTo(size * 0.22, -size * 0.24);
+        ctx.quadraticCurveTo(size * 0.55, -size * 0.24, size * 0.95, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawChevronArrow(cx, cy, size, angle, color) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(angle);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = Math.max(2.2, size * 0.28);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-size * 0.45, 0);
+        ctx.lineTo(size * 0.42, 0);
+        ctx.moveTo(size * 0.05, -size * 0.42);
+        ctx.lineTo(size * 0.48, 0);
+        ctx.lineTo(size * 0.05, size * 0.42);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Cute 3D Isometric/Chunky Dice inside each player's own corner base!
+      const DICE_PIPS = {
+        1: [[0, 0]],
+        2: [[-0.27, -0.27], [0.27, 0.27]],
+        3: [[-0.28, -0.28], [0, 0], [0.28, 0.28]],
+        4: [[-0.26, -0.26], [0.26, -0.26], [-0.26, 0.26], [0.26, 0.26]],
+        5: [[-0.27, -0.27], [0.27, -0.27], [0, 0], [-0.27, 0.27], [0.27, 0.27]],
+        6: [[-0.26, -0.28], [0.26, -0.28], [-0.26, 0], [0.26, 0], [-0.26, 0.28], [0.26, 0.28]]
+      };
+
+      function drawCuteBaseDice(cx, cy, baseRadius, dState, isCurrentTurn, isHumanWaitRoll, meta) {
+        ctx.save();
+
+        // Soft dice pad under the dice
+        ctx.beginPath();
+        ctx.arc(cx, cy, baseRadius * 1.18, 0, Math.PI * 2);
+        ctx.fillStyle = isCurrentTurn ? 'rgba(255, 255, 255, 0.42)' : 'rgba(255, 255, 255, 0.18)';
+        ctx.fill();
+
+        if (isCurrentTurn) {
+          const pulse = 1 + 0.1 * Math.sin(state.tick * 0.11);
+          ctx.beginPath();
+          ctx.arc(cx, cy, baseRadius * 1.24 * pulse, 0, Math.PI * 2);
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = Math.max(2.2, baseRadius * 0.11);
+          ctx.setLineDash([baseRadius * 0.24, baseRadius * 0.16]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        const idleBob = isHumanWaitRoll ? Math.sin(state.tick * 0.12) * (baseRadius * 0.14) : 0;
+        const rollJump = dState.rolling ? -dState.bounce * baseRadius * 0.65 : 0;
+        const scale = isCurrentTurn ? 1.06 : 0.78;
+        const s = baseRadius * 1.48 * scale;
+
+        // Ground shadow
+        ctx.beginPath();
+        ctx.ellipse(cx, cy + s * 0.56, s * 0.48, s * 0.18, 0, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.24)';
+        ctx.fill();
+
+        ctx.translate(cx, cy + idleBob + rollJump);
+        if (dState.rolling) {
+          ctx.rotate(Math.sin(dState.spin * 2.2) * 0.38);
+        }
+
+        ctx.globalAlpha = isCurrentTurn ? 1 : 0.82;
+
+        // 3D Bottom/Right extruded block for cute chunky 3D cube look
+        const depth = s * 0.18;
+        ctx.fillStyle = '#cbd5e1';
+        drawRoundRect(-s / 2 + depth * 0.6, -s / 2 + depth, s, s, s * 0.25);
+        ctx.fill();
+        ctx.lineWidth = Math.max(1.5, s * 0.05);
+        ctx.strokeStyle = '#64748b';
+        ctx.stroke();
+
+        // Main Top/Front glossy white cube face
+        const grad = ctx.createLinearGradient(-s / 2, -s / 2, s / 2, s / 2);
+        grad.addColorStop(0, '#ffffff');
+        grad.addColorStop(1, '#f1f5f9');
+        ctx.fillStyle = grad;
+        drawRoundRect(-s / 2, -s / 2, s, s, s * 0.25);
+        ctx.fill();
+
+        ctx.lineWidth = Math.max(1.8, s * 0.055);
+        ctx.strokeStyle = isCurrentTurn ? '#334155' : '#64748b';
+        ctx.stroke();
+
+        // Cute specular top shine
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+        drawRoundRect(-s * 0.38, -s * 0.42, s * 0.76, s * 0.18, s * 0.09);
+        ctx.fill();
+
+        // Draw pips (1 & 4 in classic strawberry red!)
+        const val = dState.val || 6;
+        const coords = DICE_PIPS[val] || DICE_PIPS[6];
+        const isRedPip = val === 1 || val === 4;
+        const pipR = val === 1 ? s * 0.165 : s * 0.098;
+
+        coords.forEach(([px, py]) => {
+          ctx.beginPath();
+          ctx.arc(px * s, py * s, pipR, 0, Math.PI * 2);
+          ctx.fillStyle = isRedPip ? '#ef233c' : '#1e293b';
+          ctx.fill();
+
+          // Tiny cute pip glint
+          ctx.beginPath();
+          ctx.arc(px * s - pipR * 0.28, py * s - pipR * 0.28, pipR * 0.26, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(255,255,255,0.55)';
+          ctx.fill();
+        });
+
+        ctx.restore();
+
+        // Cute "点我" floating callout when human needs to roll
+        if (isHumanWaitRoll) {
+          const tagY = cy + baseRadius * 1.18;
+          const tagW = baseRadius * 1.85;
+          const tagH = baseRadius * 0.62;
+          ctx.save();
+          ctx.fillStyle = '#ffffff';
+          drawRoundRect(cx - tagW / 2, tagY - tagH / 2, tagW, tagH, tagH / 2);
+          ctx.fill();
+          ctx.lineWidth = 1.8;
+          ctx.strokeStyle = meta.dark;
+          ctx.stroke();
+          ctx.fillStyle = meta.dark;
+          ctx.font = `900 ${Math.round(baseRadius * 0.38)}px sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('点我掷骰', cx, tagY + 0.5);
+          ctx.restore();
+        }
+      }
+
+      // Cute Chubby Airplane Token
+      function drawCutePlaneToken(cx, cy, radius, angle, meta, isMovable) {
+        ctx.save();
+        ctx.translate(cx, cy);
+
+        if (isMovable) {
+          const pulse = 1 + 0.18 * Math.sin(state.tick * 0.15);
+          ctx.beginPath();
+          ctx.arc(0, 0, radius * 1.38 * pulse, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+          ctx.fill();
+          ctx.lineWidth = Math.max(2.5, radius * 0.18);
+          ctx.strokeStyle = '#ffbe0b';
+          ctx.stroke();
+        }
+
+        // Token glossy circular medal
+        ctx.shadowColor = 'rgba(15, 35, 66, 0.32)';
+        ctx.shadowBlur = radius * 0.42;
+        ctx.shadowOffsetY = radius * 0.16;
+
+        ctx.beginPath();
+        ctx.arc(0, 0, radius, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+
+        ctx.shadowColor = 'transparent';
+        ctx.beginPath();
+        ctx.arc(0, 0, radius * 0.84, 0, Math.PI * 2);
+        const grad = ctx.createRadialGradient(-radius * 0.25, -radius * 0.25, radius * 0.1, 0, 0, radius * 0.85);
+        grad.addColorStop(0, meta.light);
+        grad.addColorStop(1, meta.fill);
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        ctx.lineWidth = Math.max(1.5, radius * 0.1);
+        ctx.strokeStyle = meta.dark;
+        ctx.stroke();
+
+        // Cute white chubby jet inside
+        drawPlaneSilhouette(0, 0, radius * 0.68, angle, '#ffffff');
+
+        // Cute cockpit sky-blue window dot
+        ctx.save();
+        ctx.rotate(angle);
+        ctx.beginPath();
+        ctx.ellipse(radius * 0.26, 0, radius * 0.13, radius * 0.08, 0, 0, Math.PI * 2);
+        ctx.fillStyle = meta.dark;
+        ctx.fill();
+        ctx.restore();
+
+        ctx.restore();
+      }
+
+      function render() {
+        state.tick++;
+        const W = canvas.width;
+        const H = canvas.height;
+        const pad = W * 0.018;
+        const u = (W - pad * 2) / 15; // 1 grid unit in pixels
+        const sx = (x) => pad + x * u;
+        const sy = (y) => pad + y * u;
+
+        ctx.clearRect(0, 0, W, H);
+
+        // 1. Draw 4 Dashed Cross-Sea Flight Lines + Cute Airplanes in the Sky Windows!
+        PLAYERS_META.forEach((meta) => {
+          const [x1, y1] = TRACK_TILES[meta.flyFromIdx].center;
+          const [x2, y2] = TRACK_TILES[meta.flyToIdx].center;
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.setLineDash([u * 0.18, u * 0.13]);
+          ctx.moveTo(sx(x1), sy(y1));
+          ctx.lineTo(sx(x2), sy(y2));
+          ctx.lineWidth = Math.max(2.5, u * 0.09);
+          ctx.strokeStyle = meta.fill;
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // 2 Cute colored plane silhouettes along the sky window segments!
+          meta.flyPlanes.forEach(([px, py]) => {
+            drawPlaneSilhouette(sx(px), sy(py), u * 0.44, meta.flyDir, meta.fill);
+          });
+          ctx.restore();
+        });
+
+        // 2. Draw 5 Home Stretch Cells for each player (note: dashed line re-drawn lightly on cell 3 like reference!)
+        PLAYERS_META.forEach((meta) => {
+          meta.homeCells.forEach((cell, idx) => {
+            drawPoly(cell.pts, sx, sy);
+            ctx.fillStyle = meta.fill;
+            ctx.fill();
+            ctx.lineWidth = Math.max(1.2, u * 0.035);
+            ctx.strokeStyle = 'rgba(255,255,255,0.88)';
+            ctx.stroke();
+
+            // Crisp white circle
+            const [cx, cy] = cell.center;
+            ctx.beginPath();
+            ctx.arc(sx(cx), sy(cy), u * 0.34, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffffff';
+            ctx.fill();
+
+            // Crossed dashed line across the 3rd home circle (idx === 2), just like reference image!
+            if (idx === 2) {
+              const flyer = PLAYERS_META[(meta.id + 2) % 4];
+              ctx.save();
+              ctx.beginPath();
+              ctx.arc(sx(cx), sy(cy), u * 0.33, 0, Math.PI * 2);
+              ctx.clip();
+              const [fx1, fy1] = TRACK_TILES[flyer.flyFromIdx].center;
+              const [fx2, fy2] = TRACK_TILES[flyer.flyToIdx].center;
+              ctx.beginPath();
+              ctx.setLineDash([u * 0.15, u * 0.11]);
+              ctx.moveTo(sx(fx1), sy(fy1));
+              ctx.lineTo(sx(fx2), sy(fy2));
+              ctx.lineWidth = Math.max(2.2, u * 0.085);
+              ctx.strokeStyle = flyer.fill;
+              ctx.stroke();
+              ctx.restore();
+            }
+          });
+        });
+
+        // 3. Draw 52 Outer Track Tiles (rectangles + 8 outer triangles + 8 inner split triangles!)
+        TRACK_TILES.forEach((tile) => {
+          const meta = PLAYERS_META[tile.colorId];
+          drawPoly(tile.pts, sx, sy);
+          ctx.fillStyle = meta.fill;
+          ctx.fill();
+          ctx.lineWidth = Math.max(1.2, u * 0.035);
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+          ctx.stroke();
+
+          // White circle on every tile
+          const [cx, cy] = tile.center;
+          ctx.beginPath();
+          ctx.arc(sx(cx), sy(cy), u * 0.34, 0, Math.PI * 2);
+          ctx.fillStyle = '#ffffff';
+          ctx.fill();
+
+          // Destination chevron arrow inside Fly-End inner triangles (matching screenshot!)
+          if (tile.hasFlyEndArrow) {
+            drawChevronArrow(sx(cx), sy(cy), u * 0.34, tile.flyEndArrowAngle, meta.fill);
+          }
+        });
+
+        // 4. Draw Center Goal Square [6.38 .. 8.62] with 4 Colored Triangles & White Circles
+        PLAYERS_META.forEach((meta) => {
+          drawPoly(meta.goalTri, sx, sy);
+          ctx.fillStyle = meta.fill;
+          ctx.fill();
+          ctx.lineWidth = Math.max(1.6, u * 0.045);
+          ctx.strokeStyle = '#ffffff';
+          ctx.stroke();
+
+          const [gx, gy] = meta.goalCenter;
+          ctx.beginPath();
+          ctx.arc(sx(gx), sy(gy), u * 0.28, 0, Math.PI * 2);
+          ctx.fillStyle = '#ffffff';
+          ctx.fill();
+        });
+
+        // Cute outer white frame around Center Goal Square
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = Math.max(2, u * 0.06);
+        drawRoundRect(sx(6.38), sy(6.38), u * 2.24, u * 2.24, u * 0.08);
+        ctx.stroke();
+
+        // 5. Draw 4 Launch Pad Circles & 4 Corner Bases (with per-player 3D Dice!)
+        const curPid = currentPlayerId();
+        PLAYERS_META.forEach((meta) => {
+          const isOff = state.roles[meta.id] === 'off';
+          ctx.save();
+          if (isOff) ctx.globalAlpha = 0.45;
+
+          // Launch Circle tucked into outer triangle notch
+          const [lx, ly] = meta.launchCenter;
+          ctx.beginPath();
+          ctx.arc(sx(lx), sy(ly), u * 0.36, 0, Math.PI * 2);
+          ctx.fillStyle = meta.fill;
+          ctx.fill();
+          ctx.lineWidth = Math.max(2, u * 0.06);
+          ctx.strokeStyle = '#ffffff';
+          ctx.stroke();
+
+          // Cute Rounded Corner Base (3.5 x 3.5)
+          const b = meta.baseBox;
+          const bx = sx(b.x), by = sy(b.y), bw = b.w * u, bh = b.h * u;
+          const bGrad = ctx.createLinearGradient(bx, by, bx, by + bh);
+          bGrad.addColorStop(0, meta.light);
+          bGrad.addColorStop(0.2, meta.fill);
+          bGrad.addColorStop(1, meta.fill);
+
+          ctx.fillStyle = bGrad;
+          drawRoundRect(bx, by, bw, bh, u * 0.32);
+          ctx.fill();
+
+          ctx.lineWidth = Math.max(2.5, u * 0.075);
+          ctx.strokeStyle = '#ffffff';
+          ctx.stroke();
+
+          // 4 White Hangar Circles with subtle colored plane emblem inside
+          meta.hangarSlots.forEach(([hx, hy]) => {
+            ctx.beginPath();
+            ctx.arc(sx(hx), sy(hy), u * 0.42, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffffff';
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(sx(hx), sy(hy), u * 0.36, 0, Math.PI * 2);
+            ctx.strokeStyle = meta.fill;
+            ctx.lineWidth = Math.max(1.2, u * 0.035);
+            ctx.stroke();
+
+            drawPlaneSilhouette(sx(hx), sy(hy), u * 0.25, -Math.PI / 4, meta.light);
+          });
+
+          // Clickable Cute Role Pill Badge on Base Edge
+          const [tagX, tagY] = meta.badgePos;
+          const roleTxt = state.roles[meta.id] === 'human'
+            ? `🧑 ${meta.name}`
+            : state.roles[meta.id] === 'ai'
+              ? `🤖 ${meta.name}`
+              : `🚫 休息`;
+          const pillW = u * 1.48;
+          const pillH = u * 0.38;
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+          drawRoundRect(sx(tagX) - pillW / 2, sy(tagY) - pillH / 2, pillW, pillH, pillH / 2);
+          ctx.fill();
+          ctx.fillStyle = meta.dark;
+          ctx.font = `800 ${Math.round(u * 0.23)}px sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(roleTxt, sx(tagX), sy(tagY) + 0.5);
+
+          // Medal badge if finished all 4 planes
+          const rIdx = state.rankings.indexOf(meta.id);
+          if (rIdx >= 0) {
+            const medals = ['🥇冠军', '🥈亚军', '🥉季军', '完赛'];
+            ctx.fillStyle = '#fffbeb';
+            drawRoundRect(sx(b.cx) - u * 0.65, sy(b.cy) - u * 0.28, u * 1.3, u * 0.56, u * 0.28);
+            ctx.fill();
+            ctx.fillStyle = '#b45309';
+            ctx.font = `900 ${Math.round(u * 0.28)}px sans-serif`;
+            ctx.fillText(medals[rIdx], sx(b.cx), sy(b.cy));
+          } else if (!isOff) {
+            // Draw this player's dedicated 3D Dice right in the center of their base!
+            const isTurn = curPid === meta.id && state.phase !== 'GAME_OVER';
+            const isHumanWait = isTurn && state.phase === 'WAIT_ROLL' && state.roles[meta.id] === 'human';
+            drawCuteBaseDice(
+              sx(b.cx),
+              sy(b.cy),
+              u * 0.46,
+              state.playerDice[meta.id],
+              isTurn,
+              isHumanWait,
+              meta
+            );
+          }
+
+          ctx.restore();
+        });
+
+        // 6. Group stacked stationary planes & draw all active Airplane Tokens
+        const buckets = new Map();
+        TURN_ORDER.forEach((pid) => {
+          if (state.roles[pid] === 'off') return;
+          state.planes[pid].forEach((pl) => {
+            if (pl.scale === 1 && pl.step >= 0) {
+              const k = `${pl.x.toFixed(2)},${pl.y.toFixed(2)}`;
+              if (!buckets.has(k)) buckets.set(k, []);
+              buckets.get(k).push(pl);
+            }
+          });
+        });
+
+        const isHumanSelect = state.phase === 'WAIT_SELECT' && state.roles[curPid] === 'human';
+        const drawOrder = TURN_ORDER.filter((id) => id !== curPid).concat([curPid]);
+
+        drawOrder.forEach((pid) => {
+          if (state.roles[pid] === 'off') return;
+          const meta = PLAYERS_META[pid];
+          state.planes[pid].forEach((pl) => {
+            const k = `${pl.x.toFixed(2)},${pl.y.toFixed(2)}`;
+            const b = pl.scale === 1 && pl.step >= 0 ? buckets.get(k) : null;
+            let ox = 0, oy = 0;
+            let rad = u * 0.37 * (pl.scale || 1);
+
+            if (b && b.length > 1) {
+              const [dx, dy] = [[-0.16, -0.16], [0.16, -0.16], [-0.16, 0.16], [0.16, 0.16]][b.indexOf(pl) % 4];
+              ox = dx * u;
+              oy = dy * u;
+              rad *= 0.84;
+            }
+
+            const movable = isHumanSelect && pid === curPid && state.movableIndices.includes(pl.idx);
+            drawCutePlaneToken(sx(pl.x) + ox, sy(pl.y) + oy, rad, pl.angle, meta, movable);
+          });
+        });
+
+        // Stack count bubble (x2, x3, x4)
+        buckets.forEach((list) => {
+          if (list.length >= 2) {
+            const p0 = list[0];
+            const bx = sx(p0.x) + u * 0.28;
+            const by = sy(p0.y) - u * 0.28;
+            ctx.beginPath();
+            ctx.arc(bx, by, u * 0.18, 0, Math.PI * 2);
+            ctx.fillStyle = '#ff4757';
+            ctx.fill();
+            ctx.lineWidth = 1.5;
+            ctx.strokeStyle = '#ffffff';
+            ctx.stroke();
+            ctx.fillStyle = '#ffffff';
+            ctx.font = `900 ${Math.round(u * 0.2)}px sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(`×${list.length}`, bx, by + 0.5);
+          }
+        });
+
+        // 7. Cute Sparkle Particles
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const pt = state.particles[i];
+          pt.x += pt.vx;
+          pt.y += pt.vy;
+          pt.life -= 0.032;
+          if (pt.life <= 0) {
+            state.particles.splice(i, 1);
+            continue;
+          }
+          ctx.globalAlpha = pt.life;
+          ctx.fillStyle = pt.color;
+          ctx.beginPath();
+          ctx.arc(sx(pt.x), sy(pt.y), u * pt.size * pt.life, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+
+        requestAnimationFrame(render);
+      }
+
+      /* ==================== BOARD INTERACTION ==================== */
+      canvas.addEventListener('click', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const px = (e.clientX - rect.left) * (canvas.width / rect.width);
+        const py = (e.clientY - rect.top) * (canvas.height / rect.height);
+        const pad = canvas.width * 0.018;
+        const u = (canvas.width - pad * 2) / 15;
+        const gx = (px - pad) / u;
+        const gy = (py - pad) / u;
+
+        // 1. Check if user clicked any player's role badge on corner base (quick toggle human <-> ai)
+        for (const meta of PLAYERS_META) {
+          const [bx, by] = meta.badgePos;
+          if (Math.abs(gx - bx) <= 0.8 && Math.abs(gy - by) <= 0.26) {
+            const cur = state.roles[meta.id];
+            const next = cur === 'human' ? 'ai' : 'human';
+            applyRoleChange(meta.id, next);
+            setToast(`✨ 已将${meta.name}切换为 ${next === 'human' ? '🧑 真人玩家' : '🤖 电脑 AI'}！`);
+            return;
+          }
+        }
+
+        const pid = currentPlayerId();
+        if (state.roles[pid] !== 'human') return;
+
+        // 2. Waiting to roll -> click inside current player's corner base / dice!
+        if (state.phase === 'WAIT_ROLL') {
+          const b = PLAYERS_META[pid].baseBox;
+          const distToOwnDice = Math.hypot(gx - b.cx, gy - b.cy);
+          if (distToOwnDice <= 1.65) {
+            rollDice();
+            return;
+          }
+          // Check if clicked another player's dice by mistake
+          for (const other of PLAYERS_META) {
+            if (other.id !== pid && Math.hypot(gx - other.baseBox.cx, gy - other.baseBox.cy) <= 1.2) {
+              setToast(`💡 现在是${PLAYERS_META[pid].name}回合，请点击${PLAYERS_META[pid].name}基地里的骰子哦！`);
+              return;
+            }
+          }
+          return;
+        }
+
+        // 3. Waiting to select plane
+        if (state.phase === 'WAIT_SELECT') {
+          let bestIdx = -1;
+          let bestDist = 0.88;
+          state.movableIndices.forEach((idx) => {
+            const pl = state.planes[pid][idx];
+            const d = Math.hypot(gx - pl.x, gy - pl.y);
+            if (d < bestDist) {
+              bestDist = d;
+              bestIdx = idx;
+            }
+          });
+          if (bestIdx !== -1) {
+            executePlaneMove(pid, bestIdx, state.diceValue);
+          }
+        }
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space' && document.activeElement.tagName !== 'SELECT') {
+          e.preventDefault();
+          if (state.phase === 'WAIT_ROLL' && state.roles[currentPlayerId()] === 'human') {
+            rollDice();
+          }
+        }
+      });
+
+      /* ==================== HUD BUTTONS & MODALS ==================== */
+      magicHatBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (state.phase === 'WAIT_ROLL' && state.roles[currentPlayerId()] === 'human' && state.magicLeft > 0) {
+          magicPopover.classList.toggle('open');
+        }
+      });
+
+      document.querySelectorAll('.magic-num-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const val = Number(btn.dataset.val);
+          if (state.phase === 'WAIT_ROLL' && state.roles[currentPlayerId()] === 'human' && state.magicLeft > 0) {
+            state.magicLeft--;
+            SFX.magic();
+            rollDice(val);
+          }
+        });
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!magicPopover.contains(e.target) && e.target !== magicHatBtn) {
+          magicPopover.classList.remove('open');
+        }
+      });
+
+      document.getElementById('restartBtn').addEventListener('click', initGame);
+      document.getElementById('soundBtn').addEventListener('click', (e) => {
+        soundEnabled = !soundEnabled;
+        e.currentTarget.textContent = soundEnabled ? '🔊' : '🔇';
+      });
+
+      document.getElementById('settingsBtn').addEventListener('click', () => {
+        document.getElementById('settingsModal').classList.add('open');
+      });
+      document.getElementById('closeSettingsBtn').addEventListener('click', () => {
+        document.getElementById('settingsModal').classList.remove('open');
+      });
+
+      document.getElementById('rulesBtn').addEventListener('click', () => {
+        document.getElementById('rulesModal').classList.add('open');
+      });
+      document.getElementById('closeRulesBtn').addEventListener('click', () => {
+        document.getElementById('rulesModal').classList.remove('open');
+      });
+
+      document.getElementById('continueBtn').addEventListener('click', () => {
+        document.getElementById('winModal').classList.remove('open');
+        triggerAIMoveIfNeeded();
+      });
+      document.getElementById('playAgainBtn').addEventListener('click', () => {
+        document.getElementById('winModal').classList.remove('open');
+        initGame();
+      });
+
+      /* ==================== PWA INSTALL & SERVICE WORKER ==================== */
+      let deferredInstallPrompt = null;
+      const installBtn = document.getElementById('installAppBtn');
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      if (isStandalone && installBtn) {
+        installBtn.style.display = 'none';
+      }
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+      });
+
+      if (installBtn) {
+        installBtn.addEventListener('click', async () => {
+          if (deferredInstallPrompt) {
+            deferredInstallPrompt.prompt();
+            const choice = await deferredInstallPrompt.userChoice;
+            if (choice.outcome === 'accepted') installBtn.style.display = 'none';
+            deferredInstallPrompt = null;
+          } else {
+            document.getElementById('installModal').classList.add('open');
+          }
+        });
+      }
+
+      document.getElementById('closeInstallBtn').addEventListener('click', () => {
+        document.getElementById('installModal').classList.remove('open');
+      });
+
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+
+      /* ==================== BOOT ==================== */
+      buildRoleSettingsUI();
+      resizeCanvas();
+      initGame();
+      requestAnimationFrame(render);
+    })();
+  </script>
+</body>
+</html>
